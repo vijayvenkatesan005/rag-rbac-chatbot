@@ -17,10 +17,25 @@ llm = ChatGroq(
     temperature=0
 )
 
-def answer(question):
+ROLE_ACCESS = {
+    "engineering": ["engineering", "general"],
+    "marketing": ["marketing", "general"],
+    "finance": ["finance", "general"],
+    "hr": ["hr", "general"],
+    "employee": ["general"],
+    "c_level": ["engineering", "marketing", "finance", "hr", "general"],
+}
+
+def answer(question, role):
+    allowed = ROLE_ACCESS.get(role, [])
+
+    if not allowed:
+        return "Access denied: unknown role."
+
     results = vector_store.similarity_search(
         question,
-        k=4
+        k=4,
+        filter={"department": {"$in": allowed}}
     )
 
     context = "\n\n".join(
@@ -40,8 +55,8 @@ Question: {question}"""
     return response.content
 
 if __name__ == "__main__":
-    print(answer("What was FinSolve's revenue growth in 2024?"))
-    print("---")
-    print(answer("What is the leave policy?"))
-    print("---")
-    print(answer("Who won the 2022 World Cup?"))
+    q = "What was FinSolve's revenue growth in 2024?"
+    for role in ["finance", "c_level", "marketing", "employee", "intern"]:
+        print(f"=== {role} ===")
+        print(answer(q, role))
+    
