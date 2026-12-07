@@ -21,5 +21,15 @@ results = vector_store.similarity_search("What is the leave policy?", k=3)
 for r in results:
     print(r.metadata["department"], "|", r.metadata["source"])
 
+from langchain_groq import ChatGroq
+
+llm = ChatGroq(
+    model="openai/gpt-oss-20b",
+    temperature=0
+)
+
+response = llm.invoke("In one sentence, what is RAG in AI?")
+print(response.content)
+
 
 
