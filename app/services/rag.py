@@ -43,8 +43,9 @@ def answer(question, role):
     )
 
     prompt = f"""Answer the question using ONLY the context below.
-If the answer is not in the context, say "I don't know."
-Cite the source file names in square brackets.
+If the answer is not in the context, reply with exactly "I don't know." and nothing else.
+Cite the source file names in square brackets, but only for sources you actually used.
+Do not cite anything when you don't know the answer.
 
 Context:
 {context}
