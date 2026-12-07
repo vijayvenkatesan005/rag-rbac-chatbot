@@ -3,6 +3,7 @@ from typing import Dict
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
+from app.services.rag import answer
 
 app = FastAPI()
 security = HTTPBasic()
@@ -44,5 +45,6 @@ def test(user=Depends(authenticate)):
 
 # Protected chat endpoint
 @app.post("/chat")
-def query(user=Depends(authenticate), message: str = "Hello"):
-    return "Implement this endpoint."
+def query(message: str, user=Depends(authenticate)):
+    reply = answer(message, user["role"])
+    return {"user": user["username"], "role": user["role"], "answer": reply}
