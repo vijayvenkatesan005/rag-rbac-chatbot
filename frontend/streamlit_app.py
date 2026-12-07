@@ -29,3 +29,35 @@ else:
     user = st.session_state.user
     st.success(f"Logged in as {user['username']} ({user['role']})")
 
+    if st.button("Log out"):
+        st.session_state.user = None
+        st.session_state.messages = []
+        st.rerun()
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
+    for msg in st.session_state.messages:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    question = st.chat_input("Ask a question about company data...")
+
+    if question:
+        st.session_state.messages.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        with st.chat_message("assistant"):
+            with st.spinner("Thinking..."):
+                resp = requests.post(
+                    f"{API_URL}/chat",
+                    params={"message": question},
+                    auth=(user["username"], user["password"]),
+                )
+                reply = resp.json()["answer"]
+            st.markdown(reply)
+
+        st.session_state.messages.append({"role": "assistant", "content": reply})
+
+    
