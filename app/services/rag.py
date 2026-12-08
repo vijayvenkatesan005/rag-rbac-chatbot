@@ -2,6 +2,7 @@ from dotenv import load_dotenv
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
+from app.services.guardrails import is_in_scope
 
 load_dotenv()
 
@@ -32,6 +33,9 @@ def answer(question, role):
     if not allowed:
         return "Access denied: unknown role."
 
+    if not is_in_scope(question):
+        return "I can only help with questions about FinSolve and its company data."
+    
     results = vector_store.similarity_search(
         question,
         k=4,
